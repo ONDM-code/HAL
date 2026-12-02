@@ -331,6 +331,9 @@ function createFooter(dark = false) {
 
       <nav aria-label="Navigation secondaire">
         <a href="#/reglages">Accessibilité</a>
+        <a href="#/quiz">Quiz</a>
+        <a href="#/checklist">Checklist</a>
+        <a href="#/contribution">Contribuer</a>
         <a href="#/a-propos">Sources des données</a>
         <a href="#/a-propos">Mentions légales</a>
       </nav>
@@ -617,7 +620,13 @@ function createPagination() {
   `;
 }
  
-function createChoiceGroup(title, items) {
+function createChoiceGroup(title, items, options = {}) {
+  const groupId = `group-${title
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replaceAll(" ", "-")}`
+
   const rows = items
     .map((item) => {
       return `
@@ -652,17 +661,28 @@ function createChoiceGroup(title, items) {
     .join("")
 
   return `
-    <section class="filter-group">
+    <section class="filter-group ${
+      options.collapsed ? "filter-group-collapsed" : ""
+    }">
       <h3>
-        ${title}
+        <button
+          type="button"
+          class="filter-group-toggle"
+          aria-expanded="${options.collapsed ? "false" : "true"}"
+          aria-controls="${groupId}"
+        >
+          ${title}
 
-        <i
-          class="fa-solid fa-chevron-down"
-          aria-hidden="true"
-        ></i>
+          <i
+            class="fa-solid fa-chevron-down"
+            aria-hidden="true"
+          ></i>
+        </button>
       </h3>
 
-      ${rows}
+      <div id="${groupId}" class="filter-group-body">
+        ${rows}
+      </div>
     </section>
   `
 }
@@ -761,6 +781,16 @@ async function renderRouter() {
 
   if (currentRoute.path === "/quiz") {
     renderQuizPage()
+    return
+  }
+
+  if (currentRoute.path === "/checklist") {
+    renderChecklistPage()
+    return
+  }
+
+  if (currentRoute.path === "/contribution") {
+    renderContributionPage()
     return
   }
 

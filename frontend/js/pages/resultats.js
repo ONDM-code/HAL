@@ -424,7 +424,7 @@ async function renderResultsPage(params) {
       </section>
 
       <main class="results-layout">
-        <aside class="filters filters-collapsed">
+        <aside class="filters">
           <div class="filters-heading">
             <h2>
               <i
@@ -438,10 +438,10 @@ async function renderResultsPage(params) {
             <button
               type="button"
               id="toggle-filters"
-              aria-expanded="false"
+              aria-expanded="true"
               aria-controls="filters-body"
             >
-              Afficher les filtres
+              Masquer les filtres
             </button>
           </div>
 
@@ -471,37 +471,45 @@ async function renderResultsPage(params) {
             ></i>
           </div>
 
-          ${createChoiceGroup("Type de lieu", [
-            {
-              group: "categorie",
-              value: "",
-              label: "Toutes les catégories",
-              selected: currentCategorie === "",
-            },
-            ...categories.map((category) => ({
-              group: "categorie",
-              value: category.nom,
-              label: category.nom,
-              selected:
-                currentCategorie.toLowerCase() ===
-                String(category.nom).toLowerCase(),
-            })),
-          ])}
+          ${createChoiceGroup(
+            "Type de lieu",
+            [
+              {
+                group: "categorie",
+                value: "",
+                label: "Toutes les catégories",
+                selected: currentCategorie === "",
+              },
+              ...categories.map((category) => ({
+                group: "categorie",
+                value: category.nom,
+                label: category.nom,
+                selected:
+                  currentCategorie.toLowerCase() ===
+                  String(category.nom).toLowerCase(),
+              })),
+            ],
+            { collapsed: true },
+          )}
 
-          ${createChoiceGroup("Profil d’accessibilité", [
-            {
-              group: "profil",
-              value: "tous",
-              label: "Tous les profils",
-              selected: currentProfil === "tous",
-            },
-            ...profiles.map((item) => ({
-              group: "profil",
-              value: item.id,
-              label: item.name,
-              selected: currentProfil === item.id,
-            })),
-          ])}
+          ${createChoiceGroup(
+            "Profil d’accessibilité",
+            [
+              {
+                group: "profil",
+                value: "tous",
+                label: "Tous les profils",
+                selected: currentProfil === "tous",
+              },
+              ...profiles.map((item) => ({
+                group: "profil",
+                value: item.id,
+                label: item.name,
+                selected: currentProfil === item.id,
+              })),
+            ],
+            { collapsed: false },
+          )}
 
           <button type="button" class="filter-button">
             Afficher ${state.pagination.total}
@@ -638,6 +646,23 @@ function initializeResultsPage(params) {
       ? "Afficher les filtres"
       : "Masquer les filtres"
   })
+
+  document
+    .querySelectorAll(".filter-group-toggle")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        const group = button.closest(".filter-group")
+
+        const collapsed = group.classList.toggle(
+          "filter-group-collapsed",
+        )
+
+        button.setAttribute(
+          "aria-expanded",
+          collapsed ? "false" : "true",
+        )
+      })
+    })
 
   const clearButton =
     document.querySelector("#clear-filters")

@@ -257,6 +257,7 @@ function initializeSettingsPage() {
     )
 
     renderSettingsPage()
+    decreaseButton.focus()
   })
 
   increaseButton.addEventListener("click", () => {
@@ -273,6 +274,7 @@ function initializeSettingsPage() {
     )
 
     renderSettingsPage()
+    increaseButton.focus()
   })
 
   toggleButtons.forEach((button) => {
@@ -286,6 +288,9 @@ function initializeSettingsPage() {
       )
 
       renderSettingsPage()
+      document
+        .querySelector(`[data-setting="${settingName}"]`)
+        .focus()
     })
   })
 
@@ -299,6 +304,7 @@ function initializeSettingsPage() {
     )
 
     renderSettingsPage()
+    resetButton.focus()
   })
 }
 
