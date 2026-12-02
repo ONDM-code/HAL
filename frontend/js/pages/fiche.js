@@ -136,22 +136,69 @@ function createCriteriaGroups(criteria) {
     .join("")
 }
  
-function createSmallMap() {
+function createDetailMap() {
   return `
-    <div class="small-map" aria-label="Carte illustrative du lieu">
-      <div class="small-map-river"></div>
+    <div class="map-wrapper">
+      <div
+        id="detail-map"
+        class="detail-map"
+        role="region"
+        aria-label="Carte du lieu"
+      ></div>
 
-      <div class="small-map-road road-one"></div>
-      <div class="small-map-road road-two"></div>
-
-      <span class="small-map-marker">
-        <i
-          class="fa-solid fa-location-dot"
-          aria-hidden="true"
-        ></i>
-      </span>
+      <p id="detail-map-status" class="map-status" role="status"></p>
     </div>
   `
+}
+
+function initializeDetailMap(place) {
+  const container = document.querySelector("#detail-map")
+  const status = document.querySelector("#detail-map-status")
+
+  if (!container || !status) {
+    return
+  }
+
+  if (typeof L === "undefined") {
+    status.textContent =
+      "La carte n’a pas pu être chargée. Vérifiez votre connexion."
+    return
+  }
+
+  if (
+    place.latitude == null ||
+    place.longitude == null ||
+    !Number.isFinite(Number(place.latitude)) ||
+    !Number.isFinite(Number(place.longitude))
+  ) {
+    status.textContent =
+      "Ce lieu n’a pas de coordonnées enregistrées : la carte ne peut pas être affichée."
+    return
+  }
+
+  const position = [Number(place.latitude), Number(place.longitude)]
+
+  const map = L.map(container).setView(position, 16)
+
+  L.tileLayer(
+    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom: 19,
+      attribution:
+        '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    },
+  ).addTo(map)
+
+  L.marker(position)
+    .addTo(map)
+    .bindPopup(
+      `<strong>${escapeHtml(place.nom)}</strong><br>${escapeHtml(place.adresse ?? "")}`,
+    )
+    .openPopup()
+
+  window.setTimeout(() => {
+    map.invalidateSize()
+  }, 150)
 }
 
 function createProfileSummary(place, criteria) {
@@ -384,7 +431,7 @@ async function renderDetailPage(placeId) {
               </div>
             </section>
 
-            ${createSmallMap()}
+            ${createDetailMap()}
 
             <section class="verification-card">
               <i
@@ -450,10 +497,12 @@ async function renderDetailPage(placeId) {
     </div>
   `
 
-  initializeDetailPage()
+  initializeDetailPage(place)
 }
 
-function initializeDetailPage() {
+function initializeDetailPage(place) {
+  initializeDetailMap(place)
+
   const accordionButtons =
     document.querySelectorAll("[data-accordion]")
 

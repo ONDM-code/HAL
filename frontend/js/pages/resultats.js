@@ -424,7 +424,7 @@ async function renderResultsPage(params) {
       </section>
 
       <main class="results-layout">
-        <aside class="filters">
+        <aside class="filters filters-collapsed">
           <div class="filters-heading">
             <h2>
               <i
@@ -435,12 +435,22 @@ async function renderResultsPage(params) {
               Filtres
             </h2>
 
-            <button type="button" id="clear-filters">
-              Tout effacer
+            <button
+              type="button"
+              id="toggle-filters"
+              aria-expanded="false"
+              aria-controls="filters-body"
+            >
+              Afficher les filtres
             </button>
           </div>
 
-          <div class="active-profile">
+          <div id="filters-body" class="filters-body">
+            <button type="button" id="clear-filters">
+              Tout effacer
+            </button>
+
+            <div class="active-profile">
             <i
               class="fa-solid ${
                 profiles.find(
@@ -497,6 +507,7 @@ async function renderResultsPage(params) {
             Afficher ${state.pagination.total}
             résultat${state.pagination.total > 1 ? "s" : ""}
           </button>
+          </div>
         </aside>
 
         <section class="place-list">
@@ -610,6 +621,22 @@ function initializeResultsPage(params) {
 
       navigate(`/recherche?${nextParams.toString()}`)
     })
+  })
+
+  const filtersAside = document.querySelector(".filters")
+  const toggleFilters = document.querySelector("#toggle-filters")
+
+  toggleFilters.addEventListener("click", () => {
+    const collapsed = filtersAside.classList.toggle("filters-collapsed")
+
+    toggleFilters.setAttribute(
+      "aria-expanded",
+      collapsed ? "false" : "true",
+    )
+
+    toggleFilters.textContent = collapsed
+      ? "Afficher les filtres"
+      : "Masquer les filtres"
   })
 
   const clearButton =
