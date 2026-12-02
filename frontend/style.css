@@ -2972,16 +2972,6 @@ select:focus-visible {
   gap: 16px;
 }
 
-.quiz-side-title {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.quiz-side-title small {
-  color: #4a5568;
-}
-
 .quiz-feedback {
   background: #f0fdf4;
   border: 1px solid #bbf7d0;
@@ -3592,7 +3582,8 @@ select:focus-visible {
 .dark-mode .checklist-panel,
 .dark-mode .form-section,
 .dark-mode .form-notice,
-.dark-mode .checklist-reset {
+.dark-mode .checklist-reset,
+.dark-mode .view-option {
   color: #f7fbff;
   border-color: #657684;
   background: #182630;
@@ -3631,4 +3622,96 @@ select:focus-visible {
 
 .dark-mode .quiz-progress {
   background: #31404b;
+}
+
+/* Sélecteur de vue des résultats (carte / texte / les deux) */
+
+.results-top-side {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.view-switcher {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.view-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--navy);
+  background: white;
+  font-weight: 700;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.view-option:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.view-option.active {
+  color: white;
+  background: var(--navy);
+  border-color: var(--navy);
+}
+
+.view-option.active i {
+  color: #ffdf00;
+}
+
+.results-layout.view-map-only {
+  grid-template-columns: 245px minmax(0, 1fr);
+}
+
+.results-layout.view-map-only .place-list {
+  display: none;
+}
+
+.results-layout.view-map-only .results-map {
+  height: 640px;
+}
+
+.results-layout.view-list-only {
+  grid-template-columns: 245px minmax(510px, 1fr);
+}
+
+.results-layout.view-list-only .map-panel {
+  display: none;
+}
+
+.high-contrast .view-option {
+  border: 2px solid #000000;
+}
+
+.high-contrast .view-option.active {
+  color: #ffdf00;
+  background: #000000;
+  border-color: #ffdf00;
+}
+
+@media (max-width: 1000px) {
+  .results-layout,
+  .results-layout.view-map-only,
+  .results-layout.view-list-only {
+    grid-template-columns: 1fr;
+  }
+
+  .results-layout.view-map-only .results-map {
+    height: 300px;
+  }
+
+  .map-panel {
+    border-right: 0;
+  }
 }

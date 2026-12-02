@@ -413,17 +413,67 @@ async function renderResultsPage(params) {
           </p>
         </div>
 
-        <a href="#/" class="outline-button">
-          <i
-            class="fa-solid fa-magnifying-glass"
-            aria-hidden="true"
-          ></i>
+        <div class="results-top-side">
+          <div
+            class="view-switcher"
+            role="group"
+            aria-label="Mode d’affichage des résultats"
+          >
+            <button
+              type="button"
+              class="view-option ${state.resultsView === "map" ? "active" : ""}"
+              data-results-view="map"
+              aria-pressed="${state.resultsView === "map"}"
+            >
+              <i
+                class="fa-solid fa-map-location-dot"
+                aria-hidden="true"
+              ></i>
 
-          Modifier la recherche
-        </a>
+              Juste la carte
+            </button>
+
+            <button
+              type="button"
+              class="view-option ${state.resultsView === "list" ? "active" : ""}"
+              data-results-view="list"
+              aria-pressed="${state.resultsView === "list"}"
+            >
+              <i
+                class="fa-solid fa-list"
+                aria-hidden="true"
+              ></i>
+
+              Juste le texte
+            </button>
+
+            <button
+              type="button"
+              class="view-option ${state.resultsView === "both" ? "active" : ""}"
+              data-results-view="both"
+              aria-pressed="${state.resultsView === "both"}"
+            >
+              <i
+                class="fa-solid fa-table-columns"
+                aria-hidden="true"
+              ></i>
+
+              Carte et texte
+            </button>
+          </div>
+
+          <a href="#/" class="outline-button">
+            <i
+              class="fa-solid fa-magnifying-glass"
+              aria-hidden="true"
+            ></i>
+
+            Modifier la recherche
+          </a>
+        </div>
       </section>
 
-      <main class="results-layout">
+      <main class="results-layout view-${state.resultsView}">
         <aside class="filters">
           <div class="filters-heading">
             <h2>
@@ -592,7 +642,50 @@ async function renderResultsPage(params) {
   initializeResultsPage(params)
 }
 
+function applyResultsView() {
+  const layout = document.querySelector(".results-layout")
+
+  if (layout) {
+    layout.classList.remove(
+      "view-both",
+      "view-map",
+      "view-list",
+    )
+
+    layout.classList.add(`view-${state.resultsView}`)
+  }
+
+  document
+    .querySelectorAll("[data-results-view]")
+    .forEach((button) => {
+      const active =
+        button.dataset.resultsView === state.resultsView
+
+      button.classList.toggle("active", active)
+      button.setAttribute(
+        "aria-pressed",
+        active ? "true" : "false",
+      )
+    })
+
+  if (state.resultsView !== "list" && state.map) {
+    window.setTimeout(() => {
+      state.map.invalidateSize()
+    }, 150)
+  }
+}
+
 function initializeResultsPage(params) {
+  document
+    .querySelectorAll("[data-results-view]")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        state.resultsView = button.dataset.resultsView
+
+        applyResultsView()
+      })
+    })
+
   const filterButtons =
     document.querySelectorAll("[data-filter-group]")
 

@@ -234,11 +234,6 @@ function renderQuizPage() {
           </section>
 
           <aside class="quiz-aside" aria-label="Explications">
-            <div class="quiz-side-title">
-              <strong>Variantes après validation</strong>
-              <small>Deux états possibles</small>
-            </div>
-
             <div id="feedbackGood" class="quiz-feedback" hidden>
               <div class="quiz-feedback-head">
                 <span class="quiz-feedback-symbol" aria-hidden="true">✓</span>

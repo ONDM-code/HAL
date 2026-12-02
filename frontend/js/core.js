@@ -42,6 +42,7 @@ const state = {
   },
 
   sort: "pertinence",
+  resultsView: "both",
   map: null,
 }
 
