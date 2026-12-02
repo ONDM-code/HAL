@@ -4,6 +4,8 @@ window.addEventListener(
   renderRouter,
 )
 
+initializeHeaderNav()
+
 applyAccessibilitySettings(
   getAccessibilitySettings(),
 )

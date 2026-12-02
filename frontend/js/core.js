@@ -199,46 +199,118 @@ function createHeader(
         <span>HAL</span>
       </a>
 
-      <nav aria-label="Navigation principale">
-        <a
-          href="#/"
-          class="${activePage === "home" ? "active" : ""}"
-        >
-          Accueil
-        </a>
-
-        <a
-          href="#/recherche"
-          class="${activePage === "search" ? "active" : ""}"
-        >
-          Rechercher un lieu
-        </a>
-
-        <a
-          href="#/a-propos"
-          class="${activePage === "about" ? "active" : ""}"
-        >
-          Comment ça marche ?
-        </a>
-
-        <a
-          href="#/quiz"
-          class="${activePage === "quiz" ? "active" : ""}"
-        >
-          Quiz
-        </a>
-      </nav>
-
-      <a href="#/reglages" class="settings-button">
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        aria-label="Ouvrir le menu de navigation"
+      >
         <i
-          class="fa-solid fa-gear"
+          class="fa-solid fa-bars"
           aria-hidden="true"
         ></i>
+      </button>
 
-        Réglages d’accessibilité
-      </a>
+      <div id="site-nav" class="header-menu">
+        <nav aria-label="Navigation principale">
+          <a
+            href="#/"
+            class="${activePage === "home" ? "active" : ""}"
+          >
+            Accueil
+          </a>
+
+          <a
+            href="#/recherche"
+            class="${activePage === "search" ? "active" : ""}"
+          >
+            Rechercher un lieu
+          </a>
+
+          <a
+            href="#/a-propos"
+            class="${activePage === "about" ? "active" : ""}"
+          >
+            Comment ça marche ?
+          </a>
+
+          <a
+            href="#/quiz"
+            class="${activePage === "quiz" ? "active" : ""}"
+          >
+            Quiz
+          </a>
+        </nav>
+
+        <a href="#/reglages" class="settings-button">
+          <i
+            class="fa-solid fa-gear"
+            aria-hidden="true"
+          ></i>
+
+          Réglages d’accessibilité
+        </a>
+      </div>
     </header>
   `
+}
+
+function initializeHeaderNav() {
+  document.addEventListener("click", (event) => {
+    const header = document.querySelector(".site-header")
+
+    if (!header) {
+      return
+    }
+
+    const toggle = event.target.closest(".nav-toggle")
+
+    if (toggle) {
+      const open = header.classList.toggle("nav-open")
+      toggle.setAttribute("aria-expanded", open ? "true" : "false")
+      toggle.setAttribute(
+        "aria-label",
+        open ? "Fermer le menu de navigation" : "Ouvrir le menu de navigation",
+      )
+      return
+    }
+
+    if (header.classList.contains("nav-open")) {
+      const link = event.target.closest(".header-menu a")
+
+      if (link) {
+        header.classList.remove("nav-open")
+
+        const button = header.querySelector(".nav-toggle")
+
+        if (button) {
+          button.setAttribute("aria-expanded", "false")
+          button.setAttribute("aria-label", "Ouvrir le menu de navigation")
+        }
+      }
+    }
+  })
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") {
+      return
+    }
+
+    const header = document.querySelector(".site-header")
+
+    if (header && header.classList.contains("nav-open")) {
+      header.classList.remove("nav-open")
+
+      const button = header.querySelector(".nav-toggle")
+
+      if (button) {
+        button.setAttribute("aria-expanded", "false")
+        button.setAttribute("aria-label", "Ouvrir le menu de navigation")
+        button.focus()
+      }
+    }
+  })
 }
 
 function createFooter(dark = false) {

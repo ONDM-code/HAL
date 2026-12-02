@@ -48,6 +48,7 @@ a {
 }
 
 .site-header {
+  position: relative;
   height: 76px;
   padding: 0 48px;
   display: flex;
@@ -117,6 +118,54 @@ a {
   color: var(--navy);
   background: white;
   font-weight: 700;
+}
+
+.nav-toggle {
+  display: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: auto;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--navy);
+  border-radius: 8px;
+  color: var(--navy);
+  background: white;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.nav-toggle:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.header-menu {
+  display: contents;
+}
+
+.dark-mode .nav-toggle,
+.dark-mode .header-menu {
+  color: #f7fbff;
+}
+
+.dark-mode .nav-toggle {
+  background: #101820;
+  border-color: #f7fbff;
+}
+
+.dark-mode .header-menu {
+  background: #101820;
+}
+
+.header-contrast .nav-toggle {
+  color: #ffdf00;
+  background: black;
+  border-color: #ffdf00;
+}
+
+.header-contrast .header-menu {
+  background: black;
 }
 
 .home-main {
@@ -434,19 +483,60 @@ a {
 @media (max-width: 1000px) {
   .site-header {
     height: auto;
-    padding: 15px 20px;
-    flex-wrap: wrap;
+    min-height: 76px;
+    padding: 12px 20px;
     gap: 15px;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .header-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px 20px 18px;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 16px 26px rgba(15, 40, 60, 0.14);
+    z-index: 60;
+  }
+
+  .site-header.nav-open .header-menu {
+    display: flex;
   }
 
   .site-header nav {
     width: 100%;
     height: auto;
-    order: 3;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .site-header nav a {
+    height: auto;
+    min-height: 48px;
+    padding: 12px 6px;
+  }
+
+  .site-header nav a.active {
+    background: #f0fdfa;
+  }
+
+  .header-contrast nav a.active {
+    background: #1a1a00;
   }
 
   .settings-button {
-    margin-left: auto;
+    justify-content: center;
+    margin-left: 0;
+    margin-top: 10px;
   }
 
   .home-main {
@@ -3047,4 +3137,50 @@ select:focus-visible {
   .quiz-aside {
     width: 100%;
   }
+}
+
+/* Responsive et ergonomie */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (max-width: 650px) {
+  .results-map {
+    height: 300px;
+  }
+
+  .results-top {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pagination {
+    flex-wrap: wrap;
+  }
+
+  .pagination-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .home-main {
+    padding: 32px 18px;
+  }
+
+  .quiz-card {
+    padding: 20px 16px;
+  }
+
+  .quiz-result-actions .primary-button,
+  .quiz-restart-button {
+    width: 100%;
+  }
+}
+
+.dark-mode .site-header nav a.active {
+  background: #182630;
 }
