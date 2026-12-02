@@ -2685,3 +2685,69 @@ select:focus-visible {
   font-weight: normal;
   color: #687386;
 }
+
+/* Carte des résultats (Leaflet) */
+.map-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.results-map {
+  height: 420px;
+  flex: 1;
+  min-height: 320px;
+  background: #e8ecdf;
+}
+
+.map-status {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #3f5364;
+  background: #f5f8fa;
+  border-top: 1px solid var(--line);
+}
+
+.map-pin-wrapper {
+  background: none;
+  border: none;
+}
+
+.map-pin {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--navy, #0B2B4B);
+  color: white;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 0 3px 8px rgba(11, 43, 75, 0.35);
+  border: 2px solid white;
+}
+
+.map-pin > * {
+  transform: rotate(45deg);
+}
+
+.map-pin-active {
+  transform: scale(1.18);
+  z-index: 1000;
+}
+
+.map-pin-active .map-pin {
+  background: var(--teal, #07847A);
+}
+
+.place-card-highlight {
+  border-color: var(--teal, #07847A);
+  box-shadow: 0 0 0 3px rgba(7, 132, 122, 0.35);
+}
+
+.leaflet-popup a {
+  color: #07847A;
+  font-weight: 700;
+}

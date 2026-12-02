@@ -617,6 +617,33 @@ function getStatusClass(level = "Non renseigné") {
     .replaceAll("é", "e")
 }
 
+function highlightCard(placeId) {
+  const card = document.querySelector(
+    `[data-place-id="${placeId}"]`,
+  )
+
+  if (!card) {
+    return
+  }
+
+  if (typeof card.scrollIntoView === "function") {
+    card.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+    })
+  }
+
+  card.classList.remove("place-card-highlight")
+
+  void card.offsetWidth
+
+  card.classList.add("place-card-highlight")
+
+  window.setTimeout(() => {
+    card.classList.remove("place-card-highlight")
+  }, 1600)
+}
+
 function initializeResultsMap(places) {
   const container = document.querySelector("#results-map")
   const status = document.querySelector("#map-status")
@@ -668,10 +695,33 @@ function initializeResultsMap(places) {
         ? ""
         : "Aucune position disponible pour ces lieux."
 
+    window.setTimeout(() => {
+      map.invalidateSize()
+    }, 150)
+
     return
   }
 
   const bounds = []
+
+  if (state.userPosition) {
+    const here = [
+      state.userPosition.latitude,
+      state.userPosition.longitude,
+    ]
+
+    bounds.push(here)
+
+    L.circleMarker(here, {
+      radius: 7,
+      color: "#0B2B4B",
+      fillColor: "#07847A",
+      fillOpacity: 0.9,
+      weight: 2,
+    })
+      .addTo(map)
+      .bindPopup("Vous êtes ici")
+  }
 
   located.forEach(({ place, number }) => {
     const position = [
@@ -683,7 +733,7 @@ function initializeResultsMap(places) {
 
     const icon = L.divIcon({
       className: "map-pin-wrapper",
-      html: `<span class="map-pin map-pin-${getStatusClass(place.niveau)}">${number}</span>`,
+      html: `<span class="map-pin">${number}</span>`,
       iconSize: [32, 32],
       iconAnchor: [16, 16],
       popupAnchor: [0, -16],
@@ -697,11 +747,51 @@ function initializeResultsMap(places) {
 
     marker.bindPopup(`
       <strong>${escapeHtml(place.nom)}</strong><br />
-      ${escapeHtml(place.adresse)}, ${escapeHtml(place.ville)}<br />
-      <a href="#/lieu/${encodeURIComponent(place.id_lieu)}">
+      <small>${escapeHtml(
+        place.categorie || "Catégorie non renseignée",
+      )}</small><br />
+      ${escapeHtml(place.adresse)}, ${escapeHtml(
+        place.ville,
+      )}<br />
+      ${
+        place._distance != null
+          ? `<strong>${formatDistance(
+              place._distance,
+            )}</strong><br />`
+          : ""
+      }
+      <a href="#/lieu/${encodeURIComponent(
+        place.id_lieu,
+      )}">
         Voir la fiche
       </a>
     `)
+
+    marker.on("click", () => {
+      highlightCard(place.id_lieu)
+    })
+
+    const card = document.querySelector(
+      `[data-place-id="${place.id_lieu}"]`,
+    )
+
+    if (card) {
+      card.addEventListener("mouseenter", () => {
+        const element = marker.getElement()
+
+        if (element) {
+          element.classList.add("map-pin-active")
+        }
+      })
+
+      card.addEventListener("mouseleave", () => {
+        const element = marker.getElement()
+
+        if (element) {
+          element.classList.remove("map-pin-active")
+        }
+      })
+    }
   })
 
   if (bounds.length === 1) {
@@ -716,6 +806,10 @@ function initializeResultsMap(places) {
     missing > 0
       ? `${missing} lieu${missing > 1 ? "x" : ""} sans position, non affiché${missing > 1 ? "s" : ""} sur la carte.`
       : ""
+
+  window.setTimeout(() => {
+    map.invalidateSize()
+  }, 150)
 }
 
 
@@ -751,6 +845,9 @@ function createPlaceCards(places) {
         <a
           href="#/lieu/${encodeURIComponent(place.id_lieu)}"
           class="place-card"
+          data-place-id="${escapeHtml(
+            String(place.id_lieu),
+          )}"
         >
           <span class="place-number">
             ${index + 1}
