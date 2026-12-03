@@ -172,11 +172,7 @@ a {
   min-height: 700px;
   padding: 62px 78px 66px;
   background:
-    radial-gradient(
-      circle at 93% 7%,
-      #dff4f0 0 130px,
-      transparent 132px
-    ),
+    radial-gradient(circle at 93% 7%, #dff4f0 0 130px, transparent 132px),
     linear-gradient(#fafdff, #ffffff 45%);
 }
 
@@ -906,13 +902,12 @@ a {
   position: absolute;
   inset: 0;
   opacity: 0.75;
-  background:
-    repeating-linear-gradient(
-      105deg,
-      transparent 0 65px,
-      white 66px 72px,
-      transparent 73px 130px
-    );
+  background: repeating-linear-gradient(
+    105deg,
+    transparent 0 65px,
+    white 66px 72px,
+    transparent 73px 130px
+  );
   transform: scale(var(--map-scale, 1));
 }
 
@@ -2391,11 +2386,7 @@ html[data-text-size="150"] body {
   min-height: 700px;
   padding: 62px 70px 90px;
   background:
-    radial-gradient(
-      circle at 8% 12%,
-      #e1f4f1 0 110px,
-      transparent 112px
-    ),
+    radial-gradient(circle at 8% 12%, #e1f4f1 0 110px, transparent 112px),
     #f8fbfc;
 }
 
@@ -2726,7 +2717,6 @@ select:focus-visible {
   }
 }
 
-
 .pagination {
   display: flex;
   align-items: center;
@@ -2806,7 +2796,7 @@ select:focus-visible {
   place-items: center;
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
-  background: var(--navy, #0B2B4B);
+  background: var(--navy, #0b2b4b);
   color: white;
   font-weight: 700;
   font-size: 13px;
@@ -2824,16 +2814,16 @@ select:focus-visible {
 }
 
 .map-pin-active .map-pin {
-  background: var(--teal, #07847A);
+  background: var(--teal, #07847a);
 }
 
 .place-card-highlight {
-  border-color: var(--teal, #07847A);
+  border-color: var(--teal, #07847a);
   box-shadow: 0 0 0 3px rgba(7, 132, 122, 0.35);
 }
 
 .leaflet-popup a {
-  color: #07847A;
+  color: #07847a;
   font-weight: 700;
 }
 
@@ -2927,7 +2917,9 @@ select:focus-visible {
   padding: 14px 16px;
   margin-bottom: 10px;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
 .answer-option:hover {
@@ -3458,7 +3450,9 @@ select:focus-visible {
   border-radius: 8px;
   font-size: 0.85rem;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
 .choice input:checked + span {
@@ -3589,6 +3583,18 @@ select:focus-visible {
   background: #182630;
 }
 
+.dark-mode .view-burger summary,
+.dark-mode .view-burger .view-switcher {
+  color: #f7fbff;
+  border-color: #657684;
+  background: #182630;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.dark-mode .view-burger-current {
+  color: #9fb2c2;
+}
+
 .dark-mode .field input,
 .dark-mode .field select,
 .dark-mode .field textarea {
@@ -3631,6 +3637,72 @@ select:focus-visible {
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
+}
+
+.view-burger {
+  position: relative;
+}
+
+.view-burger summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--navy);
+  background: white;
+  font-weight: 700;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  list-style: none;
+}
+
+.view-burger summary::-webkit-details-marker {
+  display: none;
+}
+
+.view-burger summary:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.view-burger-current {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.view-burger[open] summary .fa-chevron-down {
+  transform: rotate(180deg);
+}
+
+.view-burger .view-switcher {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 200px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+.view-burger .view-option {
+  width: 100%;
+  border: none;
+  justify-content: flex-start;
+}
+
+.high-contrast .view-burger summary,
+.high-contrast .view-burger .view-switcher {
+  border: 2px solid #000000;
 }
 
 .view-switcher {

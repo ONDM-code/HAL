@@ -164,20 +164,44 @@ const quizQuestions = [
     correct: 0,
     why: "Il vaut mieux signaler une information inconnue que diffuser une réponse non vérifiée.",
   },
-]
+];
+
+function shuffleQuizQuestions() {
+  for (let i = quizQuestions.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [quizQuestions[i], quizQuestions[j]] = [quizQuestions[j], quizQuestions[i]];
+  }
+}
+
+function shuffleQuizAnswers() {
+  quizQuestions.forEach((question) => {
+    const indices = question.a.map((_, index) => index);
+
+    for (let i = indices.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+
+    question.a = indices.map((index) => question.a[index]);
+    question.correct = indices.indexOf(question.correct);
+  });
+}
 
 const quizState = {
   current: 0,
   score: 0,
   validated: false,
-}
+};
 
 function renderQuizPage() {
-  document.title = "Quiz accessibilité — HAL"
+  document.title = "Quiz accessibilité — HAL";
 
-  quizState.current = 0
-  quizState.score = 0
-  quizState.validated = false
+  quizState.current = 0;
+  quizState.score = 0;
+  quizState.validated = false;
+
+  shuffleQuizQuestions();
+  shuffleQuizAnswers();
 
   app.innerHTML = `
     <div class="page">
@@ -309,178 +333,169 @@ function renderQuizPage() {
 
       ${createFooter()}
     </div>
-  `
+  `;
 
-  initializeQuizPage()
+  initializeQuizPage();
 }
 
 function initializeQuizPage() {
-  const validateButton = document.getElementById("validateAnswer")
-  const restartButton = document.getElementById("restartQuiz")
+  const validateButton = document.getElementById("validateAnswer");
+  const restartButton = document.getElementById("restartQuiz");
 
   validateButton.addEventListener("click", () => {
     if (quizState.validated) {
-      return
+      return;
     }
 
-    const selected = document.querySelector(
-      'input[name="quizAnswer"]:checked',
-    )
+    const selected = document.querySelector('input[name="quizAnswer"]:checked');
 
-    const warning = document.getElementById("quizWarning")
+    const warning = document.getElementById("quizWarning");
 
     if (!selected) {
-      warning.hidden = false
-      return
+      warning.hidden = false;
+      return;
     }
 
-    warning.hidden = true
-    quizState.validated = true
+    warning.hidden = true;
+    quizState.validated = true;
 
     const correct =
-      Number(selected.value) ===
-      quizQuestions[quizState.current].correct
+      Number(selected.value) === quizQuestions[quizState.current].correct;
 
     if (correct) {
-      quizState.score += 1
+      quizState.score += 1;
     }
 
-    document
-      .querySelectorAll('input[name="quizAnswer"]')
-      .forEach((input) => {
-        input.disabled = true
-      })
+    document.querySelectorAll('input[name="quizAnswer"]').forEach((input) => {
+      input.disabled = true;
+    });
 
-    showQuizFeedback(correct)
-  })
+    showQuizFeedback(correct);
+  });
 
   restartButton.addEventListener("click", () => {
-    renderQuizPage()
-  })
+    renderQuizPage();
+  });
 
-  renderQuizQuestion()
+  renderQuizQuestion();
 }
 
 function renderQuizQuestion() {
-  quizState.validated = false
+  quizState.validated = false;
 
-  const question = quizQuestions[quizState.current]
+  const question = quizQuestions[quizState.current];
 
-  const counter = document.getElementById("questionCounter")
-  const percent = document.getElementById("percentDone")
-  const progress = document.getElementById("quizProgress")
-  const category = document.getElementById("questionCategory")
-  const text = document.getElementById("questionText")
-  const options = document.getElementById("answerOptions")
+  const counter = document.getElementById("questionCounter");
+  const percent = document.getElementById("percentDone");
+  const progress = document.getElementById("quizProgress");
+  const category = document.getElementById("questionCategory");
+  const text = document.getElementById("questionText");
+  const options = document.getElementById("answerOptions");
 
-  counter.textContent = `Question ${quizState.current + 1} sur ${quizQuestions.length}`
-  percent.textContent = `${Math.round(((quizState.current + 1) / quizQuestions.length) * 100)} % terminé`
-  progress.style.width = `${((quizState.current + 1) / quizQuestions.length) * 100}%`
+  counter.textContent = `Question ${quizState.current + 1} sur ${quizQuestions.length}`;
+  percent.textContent = `${Math.round(((quizState.current + 1) / quizQuestions.length) * 100)} % terminé`;
+  progress.style.width = `${((quizState.current + 1) / quizQuestions.length) * 100}%`;
 
-  category.textContent = question.cat
-  text.textContent = question.q
+  category.textContent = question.cat;
+  text.textContent = question.q;
 
-  options.innerHTML = ""
+  options.innerHTML = "";
 
   question.a.forEach((answer, index) => {
-    const label = document.createElement("label")
-    label.className = "answer-option"
+    const label = document.createElement("label");
+    label.className = "answer-option";
 
-    const radio = document.createElement("input")
-    radio.type = "radio"
-    radio.name = "quizAnswer"
-    radio.value = index
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "quizAnswer";
+    radio.value = index;
 
     radio.addEventListener("change", () => {
-      document
-        .querySelectorAll(".answer-option")
-        .forEach((element) => {
-          element.classList.remove("selected")
-        })
+      document.querySelectorAll(".answer-option").forEach((element) => {
+        element.classList.remove("selected");
+      });
 
-      label.classList.add("selected")
-      document.getElementById("quizWarning").hidden = true
-    })
+      label.classList.add("selected");
+      document.getElementById("quizWarning").hidden = true;
+    });
 
-    const text = document.createElement("span")
-    text.textContent = answer
+    const text = document.createElement("span");
+    text.textContent = answer;
 
-    label.append(radio, text)
-    options.append(label)
-  })
+    label.append(radio, text);
+    options.append(label);
+  });
 
-  document.getElementById("validateAnswer").disabled = false
-  document.getElementById("validateAnswer").textContent =
-    "Valider ma réponse"
+  document.getElementById("validateAnswer").disabled = false;
+  document.getElementById("validateAnswer").textContent = "Valider ma réponse";
 
-  document.getElementById("feedbackGood").hidden = true
-  document.getElementById("feedbackBad").hidden = true
+  document.getElementById("feedbackGood").hidden = true;
+  document.getElementById("feedbackBad").hidden = true;
 }
 
 function showQuizFeedback(correct) {
-  const question = quizQuestions[quizState.current]
+  const question = quizQuestions[quizState.current];
 
   const box = correct
     ? document.getElementById("feedbackGood")
-    : document.getElementById("feedbackBad")
+    : document.getElementById("feedbackBad");
 
-  box.hidden = false
+  box.hidden = false;
   box.querySelector("p").textContent = correct
     ? question.why
-    : `La bonne réponse était : « ${question.a[question.correct]} ». ${question.why}`
+    : `La bonne réponse était : « ${question.a[question.correct]} ». ${question.why}`;
 
-  const button = box.querySelector("button")
-  button.disabled = false
+  const button = box.querySelector("button");
+  button.disabled = false;
   button.textContent =
     quizState.current === quizQuestions.length - 1
       ? "Voir mon résultat →"
-      : "Question suivante →"
-  button.onclick = goToNextQuizQuestion
+      : "Question suivante →";
+  button.onclick = goToNextQuizQuestion;
 
-  const validateButton = document.getElementById("validateAnswer")
-  validateButton.disabled = true
-  validateButton.textContent = correct
-    ? "Bonne réponse ✓"
-    : "Réponse validée"
+  const validateButton = document.getElementById("validateAnswer");
+  validateButton.disabled = true;
+  validateButton.textContent = correct ? "Bonne réponse ✓" : "Réponse validée";
 }
 
 function goToNextQuizQuestion() {
-  quizState.current += 1
+  quizState.current += 1;
 
   if (quizState.current >= quizQuestions.length) {
-    showQuizResult()
-    return
+    showQuizResult();
+    return;
   }
 
-  renderQuizQuestion()
+  renderQuizQuestion();
 }
 
 function showQuizResult() {
-  document.getElementById("quizStage").hidden = true
-  document.getElementById("quizResultPage").hidden = false
+  document.getElementById("quizStage").hidden = true;
+  document.getElementById("quizResultPage").hidden = false;
 
-  document.getElementById("finalScore").textContent = quizState.score
-  document.getElementById("scoreCaption").textContent = `${quizState.score} bonne(s) réponse(s) sur ${quizQuestions.length}`
+  document.getElementById("finalScore").textContent = quizState.score;
+  document.getElementById("scoreCaption").textContent =
+    `${quizState.score} bonne(s) réponse(s) sur ${quizQuestions.length}`;
 
-  const bars = document.getElementById("scoreBars")
-  bars.innerHTML = ""
+  const bars = document.getElementById("scoreBars");
+  bars.innerHTML = "";
 
   for (let i = 0; i < quizQuestions.length; i += 1) {
-    const bar = document.createElement("span")
+    const bar = document.createElement("span");
 
     if (i < quizState.score) {
-      bar.classList.add("filled")
+      bar.classList.add("filled");
     }
 
-    bars.append(bar)
+    bars.append(bar);
   }
 
-  const title = document.getElementById("quizResultTitle")
+  const title = document.getElementById("quizResultTitle");
 
   title.textContent =
     quizState.score >= 12
       ? "Bravo, vous avez terminé !"
       : quizState.score >= 8
         ? "Bon travail, continuez !"
-        : "Continuez à apprendre !"
+        : "Continuez à apprendre !";
 }

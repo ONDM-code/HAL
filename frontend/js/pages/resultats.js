@@ -10,80 +10,72 @@ function createMap() {
 
       <p id="map-status" class="map-status" role="status"></p>
     </div>
-  `
+  `;
 }
 
 function destroyResultsMap() {
   if (state.map) {
-    state.map.remove()
-    state.map = null
+    state.map.remove();
+    state.map = null;
   }
 }
 
 function getStatusClass(level = "Non renseigné") {
-  return level
-    .toLowerCase()
-    .replaceAll(" ", "-")
-    .replaceAll("é", "e")
+  return level.toLowerCase().replaceAll(" ", "-").replaceAll("é", "e");
 }
 
 function highlightCard(placeId) {
-  const card = document.querySelector(
-    `[data-place-id="${placeId}"]`,
-  )
+  const card = document.querySelector(`[data-place-id="${placeId}"]`);
 
   if (!card) {
-    return
+    return;
   }
 
   if (typeof card.scrollIntoView === "function") {
     card.scrollIntoView({
       behavior: "smooth",
       block: "nearest",
-    })
+    });
   }
 
-  card.classList.remove("place-card-highlight")
+  card.classList.remove("place-card-highlight");
 
-  void card.offsetWidth
+  void card.offsetWidth;
 
-  card.classList.add("place-card-highlight")
+  card.classList.add("place-card-highlight");
 
   window.setTimeout(() => {
-    card.classList.remove("place-card-highlight")
-  }, 1600)
+    card.classList.remove("place-card-highlight");
+  }, 1600);
 }
 
 function initializeResultsMap(places) {
-  const container = document.querySelector("#results-map")
-  const status = document.querySelector("#map-status")
+  const container = document.querySelector("#results-map");
+  const status = document.querySelector("#map-status");
 
   if (!container) {
-    return
+    return;
   }
 
   if (typeof L === "undefined") {
     status.textContent =
-      "La carte n’a pas pu être chargée. La liste reste disponible."
-    return
+      "La carte n’a pas pu être chargée. La liste reste disponible.";
+    return;
   }
 
-  destroyResultsMap()
+  destroyResultsMap();
 
   const map = L.map(container, {
     scrollWheelZoom: false,
-  })
+  });
 
-  state.map = map
+  state.map = map;
 
-  L.tileLayer(
-    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    {
-      maxZoom: 19,
-      attribution:
-        '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    },
-  ).addTo(map)
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution:
+      '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).addTo(map);
 
   // Seuls les lieux qui ont des coordonnées peuvent être placés.
   const located = places
@@ -94,33 +86,28 @@ function initializeResultsMap(places) {
         place.longitude != null &&
         Number.isFinite(Number(place.latitude)) &&
         Number.isFinite(Number(place.longitude))
-      )
-    })
+      );
+    });
 
   if (located.length === 0) {
-    map.setView([46.6, 2.5], 5)
+    map.setView([46.6, 2.5], 5);
 
     status.textContent =
-      places.length === 0
-        ? ""
-        : "Aucune position disponible pour ces lieux."
+      places.length === 0 ? "" : "Aucune position disponible pour ces lieux.";
 
     window.setTimeout(() => {
-      map.invalidateSize()
-    }, 150)
+      map.invalidateSize();
+    }, 150);
 
-    return
+    return;
   }
 
-  const bounds = []
+  const bounds = [];
 
   if (state.userPosition) {
-    const here = [
-      state.userPosition.latitude,
-      state.userPosition.longitude,
-    ]
+    const here = [state.userPosition.latitude, state.userPosition.longitude];
 
-    bounds.push(here)
+    bounds.push(here);
 
     L.circleMarker(here, {
       radius: 7,
@@ -130,16 +117,13 @@ function initializeResultsMap(places) {
       weight: 2,
     })
       .addTo(map)
-      .bindPopup("Vous êtes ici")
+      .bindPopup("Vous êtes ici");
   }
 
   located.forEach(({ place, number }) => {
-    const position = [
-      Number(place.latitude),
-      Number(place.longitude),
-    ]
+    const position = [Number(place.latitude), Number(place.longitude)];
 
-    bounds.push(position)
+    bounds.push(position);
 
     const icon = L.divIcon({
       className: "map-pin-wrapper",
@@ -147,81 +131,72 @@ function initializeResultsMap(places) {
       iconSize: [32, 32],
       iconAnchor: [16, 16],
       popupAnchor: [0, -16],
-    })
+    });
 
     const marker = L.marker(position, {
       icon,
       title: `${number}. ${place.nom}`,
       alt: `${number}. ${place.nom}`,
-    }).addTo(map)
+    }).addTo(map);
 
     marker.bindPopup(`
       <strong>${escapeHtml(place.nom)}</strong><br />
       <small>${escapeHtml(
         place.categorie || "Catégorie non renseignée",
       )}</small><br />
-      ${escapeHtml(place.adresse)}, ${escapeHtml(
-        place.ville,
-      )}<br />
+      ${escapeHtml(place.adresse)}, ${escapeHtml(place.ville)}<br />
       ${
         place._distance != null
-          ? `<strong>${formatDistance(
-              place._distance,
-            )}</strong><br />`
+          ? `<strong>${formatDistance(place._distance)}</strong><br />`
           : ""
       }
-      <a href="#/lieu/${encodeURIComponent(
-        place.id_lieu,
-      )}">
+      <a href="#/lieu/${encodeURIComponent(place.id_lieu)}">
         Voir la fiche
       </a>
-    `)
+    `);
 
     marker.on("click", () => {
-      highlightCard(place.id_lieu)
-    })
+      highlightCard(place.id_lieu);
+    });
 
-    const card = document.querySelector(
-      `[data-place-id="${place.id_lieu}"]`,
-    )
+    const card = document.querySelector(`[data-place-id="${place.id_lieu}"]`);
 
     if (card) {
       card.addEventListener("mouseenter", () => {
-        const element = marker.getElement()
+        const element = marker.getElement();
 
         if (element) {
-          element.classList.add("map-pin-active")
+          element.classList.add("map-pin-active");
         }
-      })
+      });
 
       card.addEventListener("mouseleave", () => {
-        const element = marker.getElement()
+        const element = marker.getElement();
 
         if (element) {
-          element.classList.remove("map-pin-active")
+          element.classList.remove("map-pin-active");
         }
-      })
+      });
     }
-  })
+  });
 
   if (bounds.length === 1) {
-    map.setView(bounds[0], 15)
+    map.setView(bounds[0], 15);
   } else {
-    map.fitBounds(bounds, { padding: [30, 30] })
+    map.fitBounds(bounds, { padding: [30, 30] });
   }
 
-  const missing = places.length - located.length
+  const missing = places.length - located.length;
 
   status.textContent =
     missing > 0
       ? `${missing} lieu${missing > 1 ? "x" : ""} sans position, non affiché${missing > 1 ? "s" : ""} sur la carte.`
-      : ""
+      : "";
 
   window.setTimeout(() => {
-    map.invalidateSize()
-  }, 150)
+    map.invalidateSize();
+  }, 150);
 }
-
 
 function createPlaceCards(places) {
   if (places.length === 0) {
@@ -255,9 +230,7 @@ function createPlaceCards(places) {
         <a
           href="#/lieu/${encodeURIComponent(place.id_lieu)}"
           class="place-card"
-          data-place-id="${escapeHtml(
-            String(place.id_lieu),
-          )}"
+          data-place-id="${escapeHtml(String(place.id_lieu))}"
         >
           <span class="place-number">
             ${index + 1}
@@ -291,9 +264,7 @@ function createPlaceCards(places) {
             <span class="place-meta">
               ${
                 place._distance != null
-                  ? `<strong>${formatDistance(
-                      place._distance,
-                    )}</strong>`
+                  ? `<strong>${formatDistance(place._distance)}</strong>`
                   : ""
               }
 
@@ -314,54 +285,49 @@ function createPlaceCards(places) {
     .join("");
 }
 
-
 async function renderResultsPage(params) {
-  destroyResultsMap()
-  renderLoadingPage()
+  destroyResultsMap();
+  renderLoadingPage();
 
-  const city = params.get("ville") || ""
-  const around = params.get("autour") === "1"
-  const profile =
-    params.get("profil") || state.selectedProfile
+  const city = params.get("ville") || "";
+  const around = params.get("autour") === "1";
+  const profile = params.get("profil") || state.selectedProfile;
 
-  state.selectedProfile = profile
+  state.selectedProfile = profile;
 
   if (around) {
-    await getUserPosition()
+    await getUserPosition();
   }
 
   const [data, categories] = await Promise.all([
     getPlaces(params),
     getCategories(),
-  ])
+  ]);
 
-  state.places = data.lieux
+  state.places = data.lieux;
   state.pagination = {
     total: data.total,
     page: data.page,
     pages: data.pages,
     par_page: data.par_page,
-  }
+  };
 
   document.title = city
     ? `Lieux accessibles à ${city} — HAL`
     : around
       ? "Lieux accessibles à proximité — HAL"
-      : "Recherche de lieux — HAL"
+      : "Recherche de lieux — HAL";
 
   if (around && state.userPosition) {
     state.places.forEach((place) => {
-      place._distance = getDistanceKm(place)
-    })
+      place._distance = getDistanceKm(place);
+    });
   }
 
   if (state.sort === "nom") {
     state.places.sort((firstPlace, secondPlace) => {
-      return firstPlace.nom.localeCompare(
-        secondPlace.nom,
-        "fr",
-      )
-    })
+      return firstPlace.nom.localeCompare(secondPlace.nom, "fr");
+    });
   }
 
   if (state.sort === "distance") {
@@ -369,19 +335,17 @@ async function renderResultsPage(params) {
       (firstPlace, secondPlace) =>
         (firstPlace._distance ?? Infinity) -
         (secondPlace._distance ?? Infinity),
-    )
+    );
   }
 
   const profileName =
     profile === "tous"
       ? "Tous les profils"
-      : profiles.find((item) => item.id === profile)
-          ?.name ?? profile
+      : (profiles.find((item) => item.id === profile)?.name ?? profile);
 
-  const currentCategorie =
-    params.get("categorie") || ""
+  const currentCategorie = params.get("categorie") || "";
 
-  const currentProfil = profile
+  const currentProfil = profile;
 
   app.innerHTML = `
     <div class="page">
@@ -402,13 +366,7 @@ async function renderResultsPage(params) {
 
           <h1>
             Lieux accessibles
-            ${
-              city
-                ? `à ${escapeHtml(city)}`
-                : around
-                  ? "à proximité"
-                  : ""
-            }
+            ${city ? `à ${escapeHtml(city)}` : around ? "à proximité" : ""}
           </h1>
 
           <p>
@@ -420,53 +378,73 @@ async function renderResultsPage(params) {
         </div>
 
         <div class="results-top-side">
-          <div
-            class="view-switcher"
-            role="group"
-            aria-label="Mode d’affichage des résultats"
-          >
-            <button
-              type="button"
-              class="view-option ${state.resultsView === "map" ? "active" : ""}"
-              data-results-view="map"
-              aria-pressed="${state.resultsView === "map"}"
-            >
-              <i
-                class="fa-solid fa-map-location-dot"
-                aria-hidden="true"
-              ></i>
-
-              Juste la carte
-            </button>
-
-            <button
-              type="button"
-              class="view-option ${state.resultsView === "list" ? "active" : ""}"
-              data-results-view="list"
-              aria-pressed="${state.resultsView === "list"}"
-            >
-              <i
-                class="fa-solid fa-list"
-                aria-hidden="true"
-              ></i>
-
-              Juste le texte
-            </button>
-
-            <button
-              type="button"
-              class="view-option ${state.resultsView === "both" ? "active" : ""}"
-              data-results-view="both"
-              aria-pressed="${state.resultsView === "both"}"
-            >
+          <details class="view-burger">
+            <summary>
               <i
                 class="fa-solid fa-table-columns"
                 aria-hidden="true"
               ></i>
 
-              Carte et texte
-            </button>
-          </div>
+              Affichage
+
+              <span class="view-burger-current">
+                ${resultsViewLabel()}
+              </span>
+
+              <i
+                class="fa-solid fa-chevron-down"
+                aria-hidden="true"
+              ></i>
+            </summary>
+
+            <div
+              class="view-switcher"
+              role="group"
+              aria-label="Mode d’affichage des résultats"
+            >
+              <button
+                type="button"
+                class="view-option ${state.resultsView === "map" ? "active" : ""}"
+                data-results-view="map"
+                aria-pressed="${state.resultsView === "map"}"
+              >
+                <i
+                  class="fa-solid fa-map-location-dot"
+                  aria-hidden="true"
+                ></i>
+
+                Juste la carte
+              </button>
+
+              <button
+                type="button"
+                class="view-option ${state.resultsView === "list" ? "active" : ""}"
+                data-results-view="list"
+                aria-pressed="${state.resultsView === "list"}"
+              >
+                <i
+                  class="fa-solid fa-list"
+                  aria-hidden="true"
+                ></i>
+
+                Juste le texte
+              </button>
+
+              <button
+                type="button"
+                class="view-option ${state.resultsView === "both" ? "active" : ""}"
+                data-results-view="both"
+                aria-pressed="${state.resultsView === "both"}"
+              >
+                <i
+                  class="fa-solid fa-table-columns"
+                  aria-hidden="true"
+                ></i>
+
+                Carte et texte
+              </button>
+            </div>
+          </details>
 
           <a href="#/" class="outline-button">
             <i
@@ -479,7 +457,7 @@ async function renderResultsPage(params) {
         </div>
       </section>
 
-      <main class="results-layout view-${state.resultsView}">
+      <main class="results-layout ${resultsViewClass()}">
         <aside class="filters">
           <div class="filters-heading">
             <h2>
@@ -509,9 +487,8 @@ async function renderResultsPage(params) {
             <div class="active-profile">
             <i
               class="fa-solid ${
-                profiles.find(
-                  (item) => item.id === profile,
-                )?.icon ?? "fa-universal-access"
+                profiles.find((item) => item.id === profile)?.icon ??
+                "fa-universal-access"
               }"
               aria-hidden="true"
             ></i>
@@ -579,9 +556,7 @@ async function renderResultsPage(params) {
             <p>
               <strong>${state.pagination.total} résultats</strong>
               ${
-                state.sort === "distance" &&
-                around &&
-                state.userPosition
+                state.sort === "distance" && around && state.userPosition
                   ? "triés par distance"
                   : "classés par pertinence"
               }
@@ -593,11 +568,7 @@ async function renderResultsPage(params) {
               <select id="sort-results">
                 <option
                   value="pertinence"
-                  ${
-                    state.sort === "pertinence"
-                      ? "selected"
-                      : ""
-                  }
+                  ${state.sort === "pertinence" ? "selected" : ""}
                 >
                   Pertinence
                 </option>
@@ -614,11 +585,7 @@ async function renderResultsPage(params) {
                     ? `
                       <option
                         value="distance"
-                        ${
-                          state.sort === "distance"
-                            ? "selected"
-                            : ""
-                        }
+                        ${state.sort === "distance" ? "selected" : ""}
                       >
                         Distance
                       </option>
@@ -643,170 +610,170 @@ async function renderResultsPage(params) {
 
       ${createFooter()}
     </div>
-  `
+  `;
 
-  initializeResultsPage(params)
+  initializeResultsPage(params);
+}
+
+function resultsViewClass() {
+  if (state.resultsView === "map") {
+    return "view-map-only";
+  }
+
+  if (state.resultsView === "list") {
+    return "view-list-only";
+  }
+
+  return "view-both";
+}
+
+function resultsViewLabel() {
+  if (state.resultsView === "map") {
+    return "Juste la carte";
+  }
+
+  if (state.resultsView === "list") {
+    return "Juste le texte";
+  }
+
+  return "Carte et texte";
 }
 
 function applyResultsView() {
-  const layout = document.querySelector(".results-layout")
+  const layout = document.querySelector(".results-layout");
 
   if (layout) {
-    layout.classList.remove(
-      "view-both",
-      "view-map",
-      "view-list",
-    )
+    layout.classList.remove("view-both", "view-map-only", "view-list-only");
 
-    layout.classList.add(`view-${state.resultsView}`)
+    layout.classList.add(resultsViewClass());
   }
 
-  document
-    .querySelectorAll("[data-results-view]")
-    .forEach((button) => {
-      const active =
-        button.dataset.resultsView === state.resultsView
+  document.querySelectorAll("[data-results-view]").forEach((button) => {
+    const active = button.dataset.resultsView === state.resultsView;
 
-      button.classList.toggle("active", active)
-      button.setAttribute(
-        "aria-pressed",
-        active ? "true" : "false",
-      )
-    })
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  });
 
   if (state.resultsView !== "list" && state.map) {
     window.setTimeout(() => {
-      state.map.invalidateSize()
-    }, 150)
+      state.map.invalidateSize();
+    }, 150);
+  }
+
+  const burger = document.querySelector(".view-burger");
+
+  if (burger) {
+    burger.removeAttribute("open");
+
+    const label = burger.querySelector(".view-burger-current");
+
+    if (label) {
+      label.textContent = resultsViewLabel();
+    }
   }
 }
 
 function initializeResultsPage(params) {
-  document
-    .querySelectorAll("[data-results-view]")
-    .forEach((button) => {
-      button.addEventListener("click", () => {
-        state.resultsView = button.dataset.resultsView
+  document.querySelectorAll("[data-results-view]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.resultsView = button.dataset.resultsView;
 
-        applyResultsView()
-      })
-    })
+      applyResultsView();
+    });
+  });
 
-  const filterButtons =
-    document.querySelectorAll("[data-filter-group]")
+  const filterButtons = document.querySelectorAll("[data-filter-group]");
 
   filterButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      const group = button.dataset.filterGroup
-      const value = decodeURIComponent(
-        button.dataset.filterValue,
-      )
+      const group = button.dataset.filterGroup;
+      const value = decodeURIComponent(button.dataset.filterValue);
 
-      const nextParams = new URLSearchParams(params)
+      const nextParams = new URLSearchParams(params);
 
-      nextParams.delete("page")
+      nextParams.delete("page");
 
       if (group === "categorie") {
         if (
           value === "" ||
-          (params.get("categorie") || "").toLowerCase() ===
-            value.toLowerCase()
+          (params.get("categorie") || "").toLowerCase() === value.toLowerCase()
         ) {
-          nextParams.delete("categorie")
+          nextParams.delete("categorie");
         } else {
-          nextParams.set("categorie", value)
+          nextParams.set("categorie", value);
         }
       }
 
       if (group === "profil") {
-        nextParams.set("profil", value)
+        nextParams.set("profil", value);
 
         if (value !== "tous") {
-          state.selectedProfile = value
+          state.selectedProfile = value;
         }
       }
 
-      navigate(`/recherche?${nextParams.toString()}`)
-    })
-  })
+      navigate(`/recherche?${nextParams.toString()}`);
+    });
+  });
 
-  const filtersAside = document.querySelector(".filters")
-  const toggleFilters = document.querySelector("#toggle-filters")
+  const filtersAside = document.querySelector(".filters");
+  const toggleFilters = document.querySelector("#toggle-filters");
 
   toggleFilters.addEventListener("click", () => {
-    const collapsed = filtersAside.classList.toggle("filters-collapsed")
+    const collapsed = filtersAside.classList.toggle("filters-collapsed");
 
-    toggleFilters.setAttribute(
-      "aria-expanded",
-      collapsed ? "false" : "true",
-    )
+    toggleFilters.setAttribute("aria-expanded", collapsed ? "false" : "true");
 
     toggleFilters.textContent = collapsed
       ? "Afficher les filtres"
-      : "Masquer les filtres"
-  })
+      : "Masquer les filtres";
+  });
 
-  document
-    .querySelectorAll(".filter-group-toggle")
-    .forEach((button) => {
-      button.addEventListener("click", () => {
-        const group = button.closest(".filter-group")
+  document.querySelectorAll(".filter-group-toggle").forEach((button) => {
+    button.addEventListener("click", () => {
+      const group = button.closest(".filter-group");
 
-        const collapsed = group.classList.toggle(
-          "filter-group-collapsed",
-        )
+      const collapsed = group.classList.toggle("filter-group-collapsed");
 
-        button.setAttribute(
-          "aria-expanded",
-          collapsed ? "false" : "true",
-        )
-      })
-    })
+      button.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    });
+  });
 
-  const clearButton =
-    document.querySelector("#clear-filters")
+  const clearButton = document.querySelector("#clear-filters");
 
   clearButton.addEventListener("click", () => {
-    const nextParams = new URLSearchParams()
+    const nextParams = new URLSearchParams();
 
-    nextParams.set(
-      "profil",
-      params.get("profil") || state.selectedProfile,
-    )
+    nextParams.set("profil", params.get("profil") || state.selectedProfile);
 
-    navigate(`/recherche?${nextParams.toString()}`)
-  })
+    navigate(`/recherche?${nextParams.toString()}`);
+  });
 
-  const sortSelect =
-    document.querySelector("#sort-results")
+  const sortSelect = document.querySelector("#sort-results");
 
   sortSelect.addEventListener("change", () => {
-    state.sort = sortSelect.value
-    renderResultsPage(params)
-  })
+    state.sort = sortSelect.value;
+    renderResultsPage(params);
+  });
 
-  const paginationButtons =
-    document.querySelectorAll("[data-page]")
+  const paginationButtons = document.querySelectorAll("[data-page]");
 
   paginationButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      const targetPage = Number(button.dataset.page)
+      const targetPage = Number(button.dataset.page);
 
-      if (
-        !Number.isInteger(targetPage) ||
-        targetPage < 1 ||
-        button.disabled
-      ) {
-        return
+      if (!Number.isInteger(targetPage) || targetPage < 1 || button.disabled) {
+        return;
       }
 
-      const nextParams = new URLSearchParams(params)
+      const nextParams = new URLSearchParams(params);
 
-      nextParams.set("page", String(targetPage))
+      nextParams.set("page", String(targetPage));
 
-      navigate(`/recherche?${nextParams.toString()}`)
-    })
-  })
+      navigate(`/recherche?${nextParams.toString()}`);
+    });
+  });
 
-  initializeResultsMap(state.places)
+  initializeResultsMap(state.places);
 }
