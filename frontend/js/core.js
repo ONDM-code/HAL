@@ -329,14 +329,9 @@ function createFooter(dark = false) {
         partout en France.
       </p>
 
-      <nav aria-label="Navigation secondaire">
-        <a href="#/reglages">Accessibilité</a>
-        <a href="#/quiz">Quiz</a>
-        <a href="#/checklist">Checklist</a>
-        <a href="#/contribution">Contribuer</a>
-        <a href="#/a-propos">Sources des données</a>
-        <a href="#/mentions">Mentions légales</a>
-      </nav>
+      <a href="#/mentions" class="footer-legal-link">
+        Mentions légales
+      </a>
 
       <small>© 2026 HAL</small>
     </footer>

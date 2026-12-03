@@ -479,11 +479,27 @@ a {
   object-fit: contain;
 }
 
-.site-footer nav {
-  display: flex;
-  gap: 26px;
+.footer-legal-link {
+  justify-self: end;
   color: var(--navy);
   text-decoration: underline;
+  font-weight: 700;
+}
+
+.footer-legal-link:hover {
+  color: var(--teal);
+}
+
+.dark-mode .footer-legal-link {
+  color: #f7fbff;
+}
+
+.dark-mode .footer-legal-link:hover {
+  color: #5eead4;
+}
+
+.high-contrast .footer-legal-link {
+  color: #ffdf00;
 }
 
 .site-footer small {
@@ -583,6 +599,10 @@ a {
 
   .site-footer {
     grid-template-columns: 1fr;
+  }
+
+  .footer-legal-link {
+    justify-self: start;
   }
 
   .site-footer small {
