@@ -3,13 +3,20 @@
   <head>
     <meta charset="UTF-8" />
 
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <meta
       name="description"
+      content="HAL aide à trouver des lieux accessibles."
+    />
+
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HAL" />
+    <meta property="og:title" content="HAL — Lieux accessibles" />
+    <meta
+      property="og:description"
       content="HAL aide à trouver des lieux accessibles."
     />
 
@@ -18,11 +25,7 @@
     <!-- Police Atkinson Hyperlegible -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
 
-    <link
-      rel="preconnect"
-      href="https://fonts.gstatic.com"
-      crossorigin
-    />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
     <link
       href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap"
@@ -54,6 +57,17 @@
       src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
       defer
     ></script>
-    <script src="./app.js" defer></script>
+
+    <script src="./js/core.js" defer></script>
+    <script src="./js/pages/accueil.js" defer></script>
+    <script src="./js/pages/resultats.js" defer></script>
+    <script src="./js/pages/fiche.js" defer></script>
+    <script src="./js/pages/reglages.js" defer></script>
+    <script src="./js/pages/a-propos.js" defer></script>
+    <script src="./js/pages/mentions-legales.js" defer></script>
+    <script src="./js/pages/checklist.js" defer></script>
+    <script src="./js/pages/contribution.js" defer></script>
+    <script src="./js/pages/quiz.js" defer></script>
+    <script src="./js/init.js" defer></script>
   </body>
 </html>

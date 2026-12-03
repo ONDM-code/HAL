@@ -1,0 +1,13 @@
+# Base de données SQLite (locale, non versionnée)
+*.db
+*.db-journal
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Divers
+.DS_Store
+node_modules/
