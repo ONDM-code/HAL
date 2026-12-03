@@ -156,16 +156,25 @@ function updateAccessibilitySetting(name, value) {
 
 function createToggleButton(name, checked, accessibleLabel) {
   return `
-    <button
-      type="button"
-      class="toggle-button ${checked ? "active" : ""}"
-      data-setting="${name}"
-      role="switch"
-      aria-checked="${checked}"
-      aria-label="${accessibleLabel}"
-    >
-      <span></span>
-    </button>
+    <span class="toggle-wrap">
+      <span
+        class="toggle-state ${checked ? "on" : ""}"
+        aria-hidden="true"
+      >
+        ${checked ? "Activé" : "Désactivé"}
+      </span>
+
+      <button
+        type="button"
+        class="toggle-button ${checked ? "active" : ""}"
+        data-setting="${name}"
+        role="switch"
+        aria-checked="${checked}"
+        aria-label="${accessibleLabel}"
+      >
+        <span></span>
+      </button>
+    </span>
   `;
 }
 
@@ -201,13 +210,6 @@ function createHeader(activePage = "home", options = {}) {
             class="${activePage === "home" ? "active" : ""}"
           >
             Accueil
-          </a>
-
-          <a
-            href="#/recherche"
-            class="${activePage === "search" ? "active" : ""}"
-          >
-            Rechercher un lieu
           </a>
 
           <a

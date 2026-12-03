@@ -1,10 +1,9 @@
 function renderSettingsPage() {
-  document.title = "Réglages d’accessibilité — HAL"
+  document.title = "Réglages d’accessibilité — HAL";
 
-  const settings = getAccessibilitySettings()
+  const settings = getAccessibilitySettings();
 
-  const progress =
-    ((settings.textSize - 100) / 50) * 100
+  const progress = ((settings.textSize - 100) / 50) * 100;
 
   app.innerHTML = `
     <div class="page settings-page">
@@ -61,6 +60,54 @@ function renderSettingsPage() {
           </header>
 
           <div class="settings-panel-body">
+            <section
+              class="settings-presets"
+              aria-labelledby="presets-title"
+            >
+              <h2 id="presets-title">Réglages rapides</h2>
+
+              <div class="preset-row">
+                <button
+                  type="button"
+                  class="preset-button"
+                  data-preset="lecture"
+                >
+                  <i
+                    class="fa-solid fa-book-open"
+                    aria-hidden="true"
+                  ></i>
+
+                  Lecture confortable
+                </button>
+
+                <button
+                  type="button"
+                  class="preset-button"
+                  data-preset="sombre"
+                >
+                  <i
+                    class="fa-solid fa-moon"
+                    aria-hidden="true"
+                  ></i>
+
+                  Mode sombre
+                </button>
+
+                <button
+                  type="button"
+                  class="preset-button"
+                  data-preset="contraste"
+                >
+                  <i
+                    class="fa-solid fa-circle-half-stroke"
+                    aria-hidden="true"
+                  ></i>
+
+                  Contraste maximal
+                </button>
+              </div>
+            </section>
+
             <section class="text-size-section">
               <div class="setting-label">
                 <span>
@@ -223,90 +270,78 @@ function renderSettingsPage() {
 
       ${createFooter()}
     </div>
-  `
+  `;
 
-  initializeSettingsPage()
+  initializeSettingsPage();
 }
 
 function initializeSettingsPage() {
-  const decreaseButton = document.querySelector(
-    "#decrease-text",
-  )
+  const presets = {
+    lecture: { textSize: 125, adaptedFont: true },
+    sombre: { darkMode: true },
+    contraste: { highContrast: true },
+  };
 
-  const increaseButton = document.querySelector(
-    "#increase-text",
-  )
+  document.querySelectorAll("[data-preset]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const preset = presets[button.dataset.preset];
 
-  const resetButton = document.querySelector(
-    "#reset-settings",
-  )
+      Object.entries(preset).forEach(([name, value]) => {
+        updateAccessibilitySetting(name, value);
+      });
 
-  const toggleButtons = document.querySelectorAll(
-    "[data-setting]",
-  )
+      renderSettingsPage();
+    });
+  });
+
+  const decreaseButton = document.querySelector("#decrease-text");
+
+  const increaseButton = document.querySelector("#increase-text");
+
+  const resetButton = document.querySelector("#reset-settings");
+
+  const toggleButtons = document.querySelectorAll("[data-setting]");
 
   decreaseButton.addEventListener("click", () => {
-    const settings = getAccessibilitySettings()
+    const settings = getAccessibilitySettings();
 
-    const newSize = Math.max(
-      100,
-      settings.textSize - 25,
-    )
+    const newSize = Math.max(100, settings.textSize - 25);
 
-    updateAccessibilitySetting(
-      "textSize",
-      newSize,
-    )
+    updateAccessibilitySetting("textSize", newSize);
 
-    renderSettingsPage()
-    decreaseButton.focus()
-  })
+    renderSettingsPage();
+    decreaseButton.focus();
+  });
 
   increaseButton.addEventListener("click", () => {
-    const settings = getAccessibilitySettings()
+    const settings = getAccessibilitySettings();
 
-    const newSize = Math.min(
-    150,
-    settings.textSize + 25,
-    )
+    const newSize = Math.min(150, settings.textSize + 25);
 
-    updateAccessibilitySetting(
-      "textSize",
-      newSize,
-    )
+    updateAccessibilitySetting("textSize", newSize);
 
-    renderSettingsPage()
-    increaseButton.focus()
-  })
+    renderSettingsPage();
+    increaseButton.focus();
+  });
 
   toggleButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      const settingName = button.dataset.setting
-      const settings = getAccessibilitySettings()
+      const settingName = button.dataset.setting;
+      const settings = getAccessibilitySettings();
 
-      updateAccessibilitySetting(
-        settingName,
-        !settings[settingName],
-      )
+      updateAccessibilitySetting(settingName, !settings[settingName]);
 
-      renderSettingsPage()
-      document
-        .querySelector(`[data-setting="${settingName}"]`)
-        .focus()
-    })
-  })
+      renderSettingsPage();
+      document.querySelector(`[data-setting="${settingName}"]`).focus();
+    });
+  });
 
   resetButton.addEventListener("click", () => {
-    localStorage.removeItem(
-      "hal-accessibility-settings",
-    )
+    localStorage.removeItem("hal-accessibility-settings");
 
-    applyAccessibilitySettings(
-      DEFAULT_SETTINGS,
-    )
+    applyAccessibilitySettings(DEFAULT_SETTINGS);
 
-    renderSettingsPage()
-    resetButton.focus()
-  })
+    renderSettingsPage();
+    resetButton.focus();
+  });
 }
-
