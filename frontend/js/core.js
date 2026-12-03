@@ -1,5 +1,5 @@
-const app = document.querySelector("#app")
-const API_URL = "http://127.0.0.1:5000"
+const app = document.querySelector("#app");
+const API_URL = "http://127.0.0.1:5000";
 
 const profiles = [
   {
@@ -26,7 +26,7 @@ const profiles = [
     icon: "fa-face-smile",
     description: "Signalétique simple, espace calme…",
   },
-]
+];
 
 const state = {
   selectedProfile: "moteur",
@@ -44,51 +44,51 @@ const state = {
   sort: "pertinence",
   resultsView: "both",
   map: null,
-}
+};
 
 const DEFAULT_SETTINGS = {
   textSize: 100,
   highContrast: false,
   darkMode: false,
   adaptedFont: false,
-}
+};
 
 function getRoute() {
-  const hash = window.location.hash.slice(1) || "/"
+  const hash = window.location.hash.slice(1) || "/";
 
-  const [path, queryString = ""] = hash.split("?")
+  const [path, queryString = ""] = hash.split("?");
 
   return {
     path,
     params: new URLSearchParams(queryString),
     segments: path.split("/").filter(Boolean),
-  }
+  };
 }
 
 function navigate(path) {
-  window.location.hash = path
+  window.location.hash = path;
 }
 
 function escapeHtml(value = "") {
-  const element = document.createElement("div")
-  element.textContent = String(value ?? "")
-  return element.innerHTML
+  const element = document.createElement("div");
+  element.textContent = String(value ?? "");
+  return element.innerHTML;
 }
 
 function createStatus(level = "Non renseigné") {
   const className = level
     .toLowerCase()
     .replaceAll(" ", "-")
-    .replaceAll("é", "e")
+    .replaceAll("é", "e");
 
-  let icon = "fa-circle-info"
+  let icon = "fa-circle-info";
 
   if (level === "Accessible") {
-    icon = "fa-check"
+    icon = "fa-check";
   }
 
   if (level === "Non accessible") {
-    icon = "fa-xmark"
+    icon = "fa-xmark";
   }
 
   return `
@@ -100,77 +100,61 @@ function createStatus(level = "Non renseigné") {
 
       ${escapeHtml(level)}
     </span>
-  `
+  `;
 }
 
 function getAccessibilitySettings() {
   try {
-    const savedSettings = localStorage.getItem(
-      "hal-accessibility-settings",
-    )
+    const savedSettings = localStorage.getItem("hal-accessibility-settings");
 
     if (!savedSettings) {
-      return { ...DEFAULT_SETTINGS }
+      return { ...DEFAULT_SETTINGS };
     }
 
     return {
       ...DEFAULT_SETTINGS,
       ...JSON.parse(savedSettings),
-    }
+    };
   } catch (error) {
-    console.error(
-      "Impossible de lire les réglages :",
-      error,
-    )
+    console.error("Impossible de lire les réglages :", error);
 
-    return { ...DEFAULT_SETTINGS }
+    return { ...DEFAULT_SETTINGS };
   }
 }
 
 function saveAccessibilitySettings(settings) {
-  localStorage.setItem(
-    "hal-accessibility-settings",
-    JSON.stringify(settings),
-  )
+  localStorage.setItem("hal-accessibility-settings", JSON.stringify(settings));
 
-  applyAccessibilitySettings(settings)
+  applyAccessibilitySettings(settings);
 }
 
 function applyAccessibilitySettings(settings) {
-  document.documentElement.dataset.textSize =
-    String(settings.textSize)
+  document.documentElement.dataset.textSize = String(settings.textSize);
 
   document.documentElement.classList.toggle(
     "high-contrast",
     settings.highContrast,
-  )
+  );
 
-  document.documentElement.classList.toggle(
-    "dark-mode",
-    settings.darkMode,
-  )
+  document.documentElement.classList.toggle("dark-mode", settings.darkMode);
 
   document.documentElement.classList.toggle(
     "adapted-font",
     settings.adaptedFont,
-  )
+  );
 }
 
 function updateAccessibilitySetting(name, value) {
-  const settings = getAccessibilitySettings()
+  const settings = getAccessibilitySettings();
 
-  settings[name] = value
+  settings[name] = value;
 
-  saveAccessibilitySettings(settings)
+  saveAccessibilitySettings(settings);
 
-  return settings
+  return settings;
 }
 
-function createToggleButton(
-  name,
-  checked,
-  accessibleLabel,
-) {
+function createToggleButton(name, checked, accessibleLabel) {
   return `
     <button
       type="button"
@@ -182,14 +166,11 @@ function createToggleButton(
     >
       <span></span>
     </button>
-  `
+  `;
 }
 
-function createHeader(
-  activePage = "home",
-  options = {},
-) {
-  const contrast = options.contrast === true
+function createHeader(activePage = "home", options = {}) {
+  const contrast = options.contrast === true;
   return `
     <header class="site-header ${contrast ? "header-contrast" : ""}">
       <a href="#/" class="logo" aria-label="HAL — Accueil">
@@ -242,7 +223,23 @@ function createHeader(
           >
             Quiz
           </a>
+
+          <a
+            href="#/contribution"
+            class="${activePage === "contribute" ? "active" : ""}"
+          >
+            Contribuer
+          </a>
         </nav>
+
+        <a href="#/contribution" class="contribute-cta">
+          <i
+            class="fa-solid fa-hand-holding-heart"
+            aria-hidden="true"
+          ></i>
+
+          Tu veux ajouter un lieu ?
+        </a>
 
         <a href="#/reglages" class="settings-button">
           <i
@@ -254,64 +251,64 @@ function createHeader(
         </a>
       </div>
     </header>
-  `
+  `;
 }
 
 function initializeHeaderNav() {
   document.addEventListener("click", (event) => {
-    const header = document.querySelector(".site-header")
+    const header = document.querySelector(".site-header");
 
     if (!header) {
-      return
+      return;
     }
 
-    const toggle = event.target.closest(".nav-toggle")
+    const toggle = event.target.closest(".nav-toggle");
 
     if (toggle) {
-      const open = header.classList.toggle("nav-open")
-      toggle.setAttribute("aria-expanded", open ? "true" : "false")
+      const open = header.classList.toggle("nav-open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
       toggle.setAttribute(
         "aria-label",
         open ? "Fermer le menu de navigation" : "Ouvrir le menu de navigation",
-      )
-      return
+      );
+      return;
     }
 
     if (header.classList.contains("nav-open")) {
-      const link = event.target.closest(".header-menu a")
+      const link = event.target.closest(".header-menu a");
 
       if (link) {
-        header.classList.remove("nav-open")
+        header.classList.remove("nav-open");
 
-        const button = header.querySelector(".nav-toggle")
+        const button = header.querySelector(".nav-toggle");
 
         if (button) {
-          button.setAttribute("aria-expanded", "false")
-          button.setAttribute("aria-label", "Ouvrir le menu de navigation")
+          button.setAttribute("aria-expanded", "false");
+          button.setAttribute("aria-label", "Ouvrir le menu de navigation");
         }
       }
     }
-  })
+  });
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") {
-      return
+      return;
     }
 
-    const header = document.querySelector(".site-header")
+    const header = document.querySelector(".site-header");
 
     if (header && header.classList.contains("nav-open")) {
-      header.classList.remove("nav-open")
+      header.classList.remove("nav-open");
 
-      const button = header.querySelector(".nav-toggle")
+      const button = header.querySelector(".nav-toggle");
 
       if (button) {
-        button.setAttribute("aria-expanded", "false")
-        button.setAttribute("aria-label", "Ouvrir le menu de navigation")
-        button.focus()
+        button.setAttribute("aria-expanded", "false");
+        button.setAttribute("aria-label", "Ouvrir le menu de navigation");
+        button.focus();
       }
     }
-  })
+  });
 }
 
 function createFooter(dark = false) {
@@ -341,14 +338,13 @@ function createFooter(dark = false) {
 
       <small>© 2026 HAL</small>
     </footer>
-  `
+  `;
 }
 
 function createProfileCards() {
   return profiles
     .map((profile) => {
-      const selected =
-        state.selectedProfile === profile.id
+      const selected = state.selectedProfile === profile.id;
 
       return `
         <button
@@ -382,17 +378,15 @@ function createProfileCards() {
               : ""
           }
         </button>
-      `
+      `;
     })
-    .join("")
+    .join("");
 }
 
 function getSelectedProfileName() {
-  const profile = profiles.find(
-    (item) => item.id === state.selectedProfile,
-  )
+  const profile = profiles.find((item) => item.id === state.selectedProfile);
 
-  return profile?.name ?? "Moteur"
+  return profile?.name ?? "Moteur";
 }
 
 async function getPlaces(params = new URLSearchParams()) {
@@ -404,9 +398,7 @@ async function getPlaces(params = new URLSearchParams()) {
 
   const profilId = params.get("profil") || state.selectedProfile;
 
-  const profil = profiles.find(
-    (item) => item.id === profilId,
-  );
+  const profil = profiles.find((item) => item.id === profilId);
 
   const handicap = params.get("handicap") || profil?.name;
 
@@ -441,10 +433,7 @@ async function getPlaces(params = new URLSearchParams()) {
       lieux: Array.isArray(data.lieux) ? data.lieux : [],
     };
   } catch (error) {
-    console.error(
-      "Impossible de récupérer les lieux :",
-      error,
-    );
+    console.error("Impossible de récupérer les lieux :", error);
 
     return {
       total: 0,
@@ -474,15 +463,10 @@ async function getPlace(placeId) {
 
     return {
       ...data,
-      criteres: Array.isArray(data.criteres)
-        ? data.criteres
-        : [],
+      criteres: Array.isArray(data.criteres) ? data.criteres : [],
     };
   } catch (error) {
-    console.error(
-      "Impossible de récupérer le lieu :",
-      error,
-    );
+    console.error("Impossible de récupérer le lieu :", error);
 
     return null;
   }
@@ -498,14 +482,9 @@ async function getCategories() {
 
     const data = await response.json();
 
-    return Array.isArray(data.categories)
-      ? data.categories
-      : [];
+    return Array.isArray(data.categories) ? data.categories : [];
   } catch (error) {
-    console.error(
-      "Impossible de récupérer les catégories :",
-      error,
-    );
+    console.error("Impossible de récupérer les catégories :", error);
 
     return [];
   }
@@ -546,33 +525,22 @@ function getDistanceKm(place) {
     return null;
   }
 
-  const toRad = (value) =>
-    (Number(value) * Math.PI) / 180;
+  const toRad = (value) => (Number(value) * Math.PI) / 180;
 
   const earthRadius = 6371;
 
   const lat1 = toRad(state.userPosition.latitude);
   const lat2 = toRad(place.latitude);
 
-  const deltaLat = toRad(
-    place.latitude - state.userPosition.latitude,
-  );
+  const deltaLat = toRad(place.latitude - state.userPosition.latitude);
 
-  const deltaLon = toRad(
-    place.longitude - state.userPosition.longitude,
-  );
+  const deltaLon = toRad(place.longitude - state.userPosition.longitude);
 
   const a =
     Math.sin(deltaLat / 2) ** 2 +
-    Math.cos(lat1) *
-      Math.cos(lat2) *
-      Math.sin(deltaLon / 2) ** 2;
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLon / 2) ** 2;
 
-  return (
-    2 *
-    earthRadius *
-    Math.asin(Math.sqrt(a))
-  );
+  return 2 * earthRadius * Math.asin(Math.sqrt(a));
 }
 
 function formatDistance(km) {
@@ -580,11 +548,8 @@ function formatDistance(km) {
     return "";
   }
 
-  return km < 1
-    ? `${Math.round(km * 1000)} m`
-    : `${km.toFixed(1)} km`;
+  return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
 }
-
 
 function createPagination() {
   const { page, pages, total } = state.pagination;
@@ -620,13 +585,13 @@ function createPagination() {
     </nav>
   `;
 }
- 
+
 function createChoiceGroup(title, items, options = {}) {
   const groupId = `group-${title
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replaceAll(" ", "-")}`
+    .replaceAll(" ", "-")}`;
 
   const rows = items
     .map((item) => {
@@ -635,14 +600,10 @@ function createChoiceGroup(title, items, options = {}) {
           type="button"
           class="filter-check"
           data-filter-group="${item.group}"
-          data-filter-value="${encodeURIComponent(
-            item.value,
-          )}"
+          data-filter-value="${encodeURIComponent(item.value)}"
           aria-pressed="${item.selected}"
         >
-          <span class="${
-            item.selected ? "checked" : ""
-          }">
+          <span class="${item.selected ? "checked" : ""}">
             ${
               item.selected
                 ? `
@@ -657,9 +618,9 @@ function createChoiceGroup(title, items, options = {}) {
 
           ${escapeHtml(item.label)}
         </button>
-      `
+      `;
     })
-    .join("")
+    .join("");
 
   return `
     <section class="filter-group ${
@@ -685,7 +646,7 @@ function createChoiceGroup(title, items, options = {}) {
         ${rows}
       </div>
     </section>
-  `
+  `;
 }
 
 function renderLoadingPage() {
@@ -698,11 +659,11 @@ function renderLoadingPage() {
 
       <p>Chargement des lieux…</p>
     </main>
-  `
+  `;
 }
 
 function renderNotFoundPage() {
-  document.title = "Page introuvable — HAL"
+  document.title = "Page introuvable — HAL";
 
   app.innerHTML = `
     <div class="page">
@@ -727,23 +688,23 @@ function renderNotFoundPage() {
 
       ${createFooter()}
     </div>
-  `
+  `;
 }
 async function renderRouter() {
-  destroyResultsMap()
+  destroyResultsMap();
 
-  const currentRoute = getRoute()
+  const currentRoute = getRoute();
 
-  window.scrollTo(0, 0)
+  window.scrollTo(0, 0);
 
   if (currentRoute.path === "/") {
-    await renderHomePage()
-    return
+    await renderHomePage();
+    return;
   }
 
   if (currentRoute.path === "/recherche") {
-    await renderResultsPage(currentRoute.params)
-    return
+    await renderResultsPage(currentRoute.params);
+    return;
   }
 
   if (
@@ -751,8 +712,8 @@ async function renderRouter() {
     currentRoute.segments[1] &&
     currentRoute.segments[2] === "visuel"
   ) {
-    await renderVisualPage(currentRoute.segments[1])
-    return
+    await renderVisualPage(currentRoute.segments[1]);
+    return;
   }
 
   if (
@@ -760,8 +721,8 @@ async function renderRouter() {
     currentRoute.segments[1] &&
     currentRoute.segments[2] === "cognitif"
   ) {
-    await renderCognitivePage(currentRoute.segments[1])
-    return
+    await renderCognitivePage(currentRoute.segments[1]);
+    return;
   }
 
   if (
@@ -769,33 +730,33 @@ async function renderRouter() {
     currentRoute.segments[1] &&
     currentRoute.segments.length === 2
   ) {
-    await renderDetailPage(currentRoute.segments[1])
-    return
+    await renderDetailPage(currentRoute.segments[1]);
+    return;
   }
 
   if (currentRoute.path === "/reglages") {
-  renderSettingsPage()
-  return
-}
-   if (currentRoute.path === "/a-propos") {
-  renderAboutPage()
-  return
-}
+    renderSettingsPage();
+    return;
+  }
+  if (currentRoute.path === "/a-propos") {
+    renderAboutPage();
+    return;
+  }
 
   if (currentRoute.path === "/quiz") {
-    renderQuizPage()
-    return
+    renderQuizPage();
+    return;
   }
 
   if (currentRoute.path === "/checklist") {
-    renderChecklistPage()
-    return
+    renderChecklistPage();
+    return;
   }
 
   if (currentRoute.path === "/contribution") {
-    renderContributionPage()
-    return
+    renderContributionPage();
+    return;
   }
 
-  renderNotFoundPage()
+  renderNotFoundPage();
 }

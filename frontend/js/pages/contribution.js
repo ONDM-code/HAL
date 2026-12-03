@@ -1,9 +1,9 @@
 function renderContributionPage() {
-  document.title = "Contribuer — HAL"
+  document.title = "Ajouter un lieu — HAL";
 
   app.innerHTML = `
     <div class="page">
-      ${createHeader()}
+      ${createHeader("contribute")}
 
       <main class="contribution-main">
         <section class="checklist-hero">
@@ -12,11 +12,11 @@ function renderContributionPage() {
             Contribution citoyenne
           </p>
 
-          <h1>Ajouter un lieu accessible</h1>
+          <h1>Tu veux ajouter un lieu&nbsp;?</h1>
 
           <p>
-            Partagez des informations utiles.
-            Elles seront vérifiées avant publication.
+            Partage ce que tu sais sur un lieu.
+            Les informations seront vérifiées avant publication.
           </p>
         </section>
 
@@ -252,26 +252,24 @@ function renderContributionPage() {
 
       ${createFooter()}
     </div>
-  `
+  `;
 
-  initializeContributionPage()
+  initializeContributionPage();
 }
 
 function initializeContributionPage() {
-  const form = document.getElementById("contribution-form")
-  const result = document.getElementById(
-    "contribution-result",
-  )
+  const form = document.getElementById("contribution-form");
+  const result = document.getElementById("contribution-result");
 
   form.addEventListener("submit", (event) => {
-    event.preventDefault()
+    event.preventDefault();
 
     const name = document
       .getElementById("place-name")
       .value.trim()
-      .replace(/[<>&"]/g, "")
+      .replace(/[<>&"]/g, "");
 
-    result.hidden = false
+    result.hidden = false;
     result.innerHTML = `
       <strong>
         Merci pour votre contribution concernant
@@ -281,15 +279,15 @@ function initializeContributionPage() {
       Votre proposition est enregistrée avec le statut
       <strong>En attente de vérification</strong>.
       Elle ne sera pas publiée avant modération.
-    `
+    `;
 
     if (typeof result.scrollIntoView === "function") {
       result.scrollIntoView({
         behavior: "smooth",
         block: "center",
-      })
+      });
     }
 
-    form.reset()
-  })
+    form.reset();
+  });
 }
