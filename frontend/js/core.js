@@ -702,6 +702,8 @@ function renderLoadingPage() {
 }
 
 function renderNotFoundPage() {
+  document.title = "Page introuvable — HAL"
+
   app.innerHTML = `
     <div class="page">
       ${createHeader()}

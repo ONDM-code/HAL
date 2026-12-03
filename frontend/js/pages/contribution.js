@@ -1,4 +1,6 @@
 function renderContributionPage() {
+  document.title = "Contribuer — HAL"
+
   app.innerHTML = `
     <div class="page">
       ${createHeader()}

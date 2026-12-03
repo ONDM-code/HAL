@@ -1,4 +1,6 @@
 function renderSettingsPage() {
+  document.title = "Réglages d’accessibilité — HAL"
+
   const settings = getAccessibilitySettings()
 
   const progress =

@@ -173,6 +173,8 @@ const quizState = {
 }
 
 function renderQuizPage() {
+  document.title = "Quiz accessibilité — HAL"
+
   quizState.current = 0
   quizState.score = 0
   quizState.validated = false

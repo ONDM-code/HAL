@@ -1,4 +1,6 @@
 function renderAboutPage() {
+  document.title = "Comment ça marche — HAL"
+
   const steps = [
     {
       number: 1,

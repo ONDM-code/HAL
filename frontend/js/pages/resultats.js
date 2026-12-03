@@ -343,6 +343,12 @@ async function renderResultsPage(params) {
     par_page: data.par_page,
   }
 
+  document.title = city
+    ? `Lieux accessibles à ${city} — HAL`
+    : around
+      ? "Lieux accessibles à proximité — HAL"
+      : "Recherche de lieux — HAL"
+
   if (around && state.userPosition) {
     state.places.forEach((place) => {
       place._distance = getDistanceKm(place)

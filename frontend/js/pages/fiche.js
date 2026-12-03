@@ -302,6 +302,8 @@ async function renderDetailPage(placeId) {
     return
   }
 
+  document.title = `${place.nom} — HAL`
+
   const criteria = place.criteres
 
   app.innerHTML = `
@@ -551,6 +553,8 @@ async function renderVisualPage(placeId) {
     return
   }
 
+  document.title = `${place.nom} — Accessibilité visuelle — HAL`
+
   const visualCriteria = place.criteres.filter(
     (criterion) =>
       String(criterion.handicap ?? "").toLowerCase() ===
@@ -760,6 +764,8 @@ async function renderCognitivePage(placeId) {
     renderNotFoundPage()
     return
   }
+
+  document.title = `${place.nom} — Facilité de compréhension — HAL`
 
   const criteriaCount = place.criteres.length
 

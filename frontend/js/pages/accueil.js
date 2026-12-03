@@ -1,4 +1,6 @@
 async function renderHomePage() {
+  document.title = "HAL — Lieux accessibles"
+
   const categories = await getCategories()
 
   const categoryOptions = (

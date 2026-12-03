@@ -19,6 +19,8 @@ const checklistCriteria = {
 }
 
 function renderChecklistPage() {
+  document.title = "Ma checklist accessibilité — HAL"
+
   app.innerHTML = `
     <div class="page">
       ${createHeader()}
