@@ -2532,10 +2532,15 @@ html[data-text-size="150"] body {
 .dark-mode .settings-panel,
 .dark-mode .about-niveau,
 .dark-mode .about-faq-item,
-.dark-mode .about-cta {
+.dark-mode .about-cta,
+.dark-mode .mentions-section {
   color: #f7fbff;
   border-color: #657684;
   background: #182630;
+}
+
+.dark-mode .mentions-main {
+  background: #101820;
 }
 
 .dark-mode .contribute-cta,
@@ -2612,6 +2617,36 @@ html[data-text-size="150"] body {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 20px;
+}
+
+.mentions-main {
+  min-height: 700px;
+  padding: 62px 70px 90px;
+  background:
+    radial-gradient(circle at 8% 12%, #e1f4f1 0 110px, transparent 112px),
+    #f8fbfc;
+}
+
+.mentions-section {
+  max-width: 1100px;
+  margin: 0 auto 16px;
+  padding: 24px 28px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 5px 20px rgba(17, 49, 72, 0.06);
+}
+
+.mentions-section h2 {
+  margin: 0 0 8px;
+  color: var(--navy);
+  font-size: 19px;
+}
+
+.mentions-section p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
 }
 
 .about-step {
@@ -3054,7 +3089,8 @@ select:focus-visible {
 }
 
 @media (max-width: 1000px) {
-  .about-main {
+  .about-main,
+  .mentions-main {
     padding: 45px 25px 70px;
   }
 
@@ -3926,7 +3962,8 @@ select:focus-visible {
 
 .high-contrast .about-niveau,
 .high-contrast .about-faq-item,
-.high-contrast .about-cta {
+.high-contrast .about-cta,
+.high-contrast .mentions-section {
   border: 2px solid #000000;
 }
 

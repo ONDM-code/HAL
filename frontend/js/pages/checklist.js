@@ -16,14 +16,14 @@ const checklistCriteria = {
     "Les pictogrammes et consignes sont-ils clairs ?",
     "Existe-t-il un espace calme ou un endroit moins stimulant ?",
   ],
-}
+};
 
 function renderChecklistPage() {
-  document.title = "Ma checklist accessibilité — HAL"
+  document.title = "Ma checklist accessibilité — HAL";
 
   app.innerHTML = `
     <div class="page">
-      ${createHeader()}
+      ${createHeader("checklist")}
 
       <main class="checklist-main">
         <section class="checklist-hero">
@@ -89,93 +89,78 @@ function renderChecklistPage() {
 
       ${createFooter()}
     </div>
-  `
+  `;
 
-  initializeChecklistPage()
+  initializeChecklistPage();
 }
 
 function initializeChecklistPage() {
-  const profileSelect = document.getElementById(
-    "checklist-profile",
-  )
-  const itemsList = document.getElementById("checklist-items")
-  const resetButton = document.getElementById(
-    "reset-checklist",
-  )
+  const profileSelect = document.getElementById("checklist-profile");
+  const itemsList = document.getElementById("checklist-items");
+  const resetButton = document.getElementById("reset-checklist");
 
   function itemsForProfile() {
     if (profileSelect.value === "all") {
-      return Object.entries(checklistCriteria).flatMap(
-        ([group, items]) =>
-          items.map((text) => ({ group, text })),
-      )
+      return Object.entries(checklistCriteria).flatMap(([group, items]) =>
+        items.map((text) => ({ group, text })),
+      );
     }
 
-    return checklistCriteria[profileSelect.value].map(
-      (text) => ({ group: profileSelect.value, text }),
-    )
+    return checklistCriteria[profileSelect.value].map((text) => ({
+      group: profileSelect.value,
+      text,
+    }));
   }
 
   function updateProgress() {
-    const boxes = [
-      ...itemsList.querySelectorAll(
-        'input[type="checkbox"]',
-      ),
-    ]
+    const boxes = [...itemsList.querySelectorAll('input[type="checkbox"]')];
 
-    const done = boxes.filter((box) => box.checked).length
-    const percent = boxes.length
-      ? Math.round((done / boxes.length) * 100)
-      : 0
+    const done = boxes.filter((box) => box.checked).length;
+    const percent = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
 
-    document.getElementById(
-      "checklist-progress-label",
-    ).textContent = `${done} élément(s) vérifié(s) sur ${boxes.length}`
-    document.getElementById(
-      "checklist-progress-percent",
-    ).textContent = `${percent} %`
-    document.getElementById(
-      "checklist-progress-bar",
-    ).style.width = `${percent}%`
+    document.getElementById("checklist-progress-label").textContent =
+      `${done} élément(s) vérifié(s) sur ${boxes.length}`;
+    document.getElementById("checklist-progress-percent").textContent =
+      `${percent} %`;
+    document.getElementById("checklist-progress-bar").style.width =
+      `${percent}%`;
   }
 
   function renderItems() {
-    itemsList.innerHTML = ""
+    itemsList.innerHTML = "";
 
-    const data = itemsForProfile()
+    const data = itemsForProfile();
 
     data.forEach((item, index) => {
-      const row = document.createElement("div")
-      row.className = "check-item"
+      const row = document.createElement("div");
+      row.className = "check-item";
 
-      const checkbox = document.createElement("input")
-      checkbox.type = "checkbox"
-      checkbox.id = `check-${index}`
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.id = `check-${index}`;
 
-      checkbox.addEventListener("change", updateProgress)
+      checkbox.addEventListener("change", updateProgress);
 
-      const label = document.createElement("label")
-      label.htmlFor = checkbox.id
-      label.textContent = item.text
+      const label = document.createElement("label");
+      label.htmlFor = checkbox.id;
+      label.textContent = item.text;
 
-      row.append(checkbox, label)
-      itemsList.append(row)
-    })
+      row.append(checkbox, label);
+      itemsList.append(row);
+    });
 
-    updateProgress()
+    updateProgress();
   }
 
-  profileSelect.addEventListener("change", renderItems)
+  profileSelect.addEventListener("change", renderItems);
 
   resetButton.addEventListener("click", () => {
-    itemsList
-      .querySelectorAll("input")
-      .forEach((box) => {
-        box.checked = false
-      })
+    itemsList.querySelectorAll("input").forEach((box) => {
+      box.checked = false;
+    });
 
-    updateProgress()
-  })
+    updateProgress();
+  });
 
-  renderItems()
+  renderItems();
 }

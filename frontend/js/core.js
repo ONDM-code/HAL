@@ -227,10 +227,10 @@ function createHeader(activePage = "home", options = {}) {
           </a>
 
           <a
-            href="#/contribution"
-            class="${activePage === "contribute" ? "active" : ""}"
+            href="#/checklist"
+            class="${activePage === "checklist" ? "active" : ""}"
           >
-            Contribuer
+            Checklist
           </a>
         </nav>
 
@@ -335,7 +335,7 @@ function createFooter(dark = false) {
         <a href="#/checklist">Checklist</a>
         <a href="#/contribution">Contribuer</a>
         <a href="#/a-propos">Sources des données</a>
-        <a href="#/a-propos">Mentions légales</a>
+        <a href="#/mentions">Mentions légales</a>
       </nav>
 
       <small>© 2026 HAL</small>
@@ -742,6 +742,11 @@ async function renderRouter() {
   }
   if (currentRoute.path === "/a-propos") {
     renderAboutPage();
+    return;
+  }
+
+  if (currentRoute.path === "/mentions") {
+    renderMentionsPage();
     return;
   }
 
